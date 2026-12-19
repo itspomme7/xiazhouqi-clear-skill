@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="示例版每日成长清单与年度计划，适用于清透风格参考">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f7f8fa'/%3E%3Cpath d='m18 33 9 9 20-22' fill='none' stroke='%235f8b84' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>今天留下些什么</title>
+  <style>
+    :root {
+      --ground-a: #fbfbfd;
+      --ground-b: #f3f4f7;
+      --surface: rgba(255, 255, 255, .94);
+      --surface-solid: #fff;
+      --line: rgba(60, 73, 92, .09);
+      --line-strong: rgba(60, 73, 92, .15);
+      --text-main: #1d232d;
+      --text-body: #495464;
+      --text-secondary: #6c7788;
+      --text-faint: #9099a7;
+      --learning: #597fb4;
+      --learning-wash: rgba(89, 127, 180, .07);
+      --learning-edge: rgba(89, 127, 180, .16);
+      --organize: #5f8b84;
+      --create: #77738f;
+      --accumulate: #a9854f;
+      --neutral-accent: #657080;
+      --r-header: 25px;
+      --r-section: 23px;
+      --r-card: 18px;
+      --shadow-core: 0 1px 2px rgba(23, 38, 59, .035), 0 18px 42px rgba(30, 53, 84, .075);
+      --shadow-section: 0 1px 2px rgba(23, 38, 59, .025), 0 11px 30px rgba(30, 53, 84, .045);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      max-width: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      padding: 12px 10px calc(42px + env(safe-area-inset-bottom));
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--ground-a), var(--ground-b));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; }
+    button, summary, label { -webkit-tap-highlight-color: transparent; }
+
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+    }
+
+    .page-header,
+    .section,
+    .year-details {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-section);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .page-header {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 16px 17px;
+      border-radius: var(--r-header);
+      box-shadow: var(--shadow-core);
+    }
+
+    .page-header::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      content: "";
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--learning), var(--organize), var(--create), var(--accumulate));
+      opacity: .7;
+    }
+
+    .meta-row,
+    .section-head,
+    .progress-meta,
+    .year-summary-main,
+    .year-summary-stats,
+    .goal-head,
+    .record-head {
+      display: flex;
+      align-items: center;
+    }
+
+    .meta-row {
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 9px;
+      color: var(--text-secondary);
+      font-size: .76rem;
+      font-weight: 720;
+      letter-spacing: .12em;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 auto;
+      border: 2px solid rgba(95, 139, 132, .48);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px white;
+      background: var(--organize);
+    }
+
+    .date-chip,
+    .section-tag,
+    .goal-count,
+    .history-filter {
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #f7f8fa;
+      color: var(--text-secondary);
+    }
+
+    .date-chip {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      font-size: .73rem;
+      font-weight: 680;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      align-items: end;
+      gap: 12px;
+    }
+
+    .issue-no {
+      padding-bottom: 5px;
+      color: #9aa8b9;
+      font-size: .74rem;
+      font-weight: 720;
+      letter-spacing: .08em;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 10em;
+      margin-bottom: 12px;
+      font-size: clamp(2rem, 9.5vw, 3.65rem);
+      line-height: 1.05;
+      letter-spacing: -.055em;
+      font-weight: 790;
+    }
+
+    .manifesto {
+      max-width: 37rem;
+      margin-bottom: 0;
+      color: var(--text-body);
+      font-size: 1rem;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .manifesto strong {
+      color: var(--text-main);
+      font-weight: 730;
+    }
+
+    .section,
+    .year-details {
+      margin-top: 14px;
+      border-radius: var(--r-section);
+    }
+
+    .section { padding: 16px 13px 14px; }
+
+    .section-head {
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0 2px 14px;
+    }
+
+    .section-title {
+      margin-bottom: 4px;
+      font-size: 1.28rem;
+      line-height: 1.25;
+      letter-spacing: -.025em;
+      font-weight: 760;
+    }
+
+    .section-note {
+      margin-bottom: 0;
+      color: var(--text-secondary);
+      font-size: .84rem;
+      line-height: 1.55;
+    }
+
+    .section-tag {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      font-size: .68rem;
+      font-weight: 720;
+    }
+
+    .today-overview {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      margin: 0 2px 14px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: #fff;
+    }
+
+    .today-overview::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      content: "";
+      background: linear-gradient(90deg, var(--learning), var(--organize), var(--create), var(--accumulate));
+      opacity: .58;
+    }
+
+    .today-count strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 1.28rem;
+      letter-spacing: -.03em;
+    }
+
+    .today-count span {
+      color: var(--text-secondary);
+      font-size: .78rem;
+    }
+
+    .progress-ring {
+      --progress: 0deg;
+      position: relative;
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--learning) var(--progress), #e7ebf1 0);
+    }
+
+    .progress-ring::after {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      content: "";
+      background: #fff;
+    }
+
+    .progress-ring span {
+      position: relative;
+      z-index: 1;
+      color: var(--neutral-accent);
+      font-size: .68rem;
+      font-weight: 760;
+    }
+
+    .task-groups {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .task-group {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: linear-gradient(180deg, #fff, #fcfdfe);
+    }
+
+    .task-group::before {
+      display: block;
+      width: 100%;
+      height: 3px;
+      content: "";
+      background: var(--group-color, var(--learning));
+      opacity: .72;
+    }
+
+    .task-group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 13px 9px;
+      color: var(--text-secondary);
+      font-size: .75rem;
+      font-weight: 740;
+      letter-spacing: .03em;
+    }
+
+    .task-group-title::before {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      content: "";
+      background: var(--group-color, var(--learning));
+    }
+
+    .task-list { border-top: 1px solid rgba(60, 73, 92, .055); }
+
+    .task {
+      display: grid;
+      grid-template-columns: 23px minmax(0, 1fr);
+      gap: 9px;
+      align-items: start;
+      min-height: 47px;
+      padding: 12px 13px;
+      cursor: pointer;
+      color: var(--text-body);
+      font-size: .91rem;
+      line-height: 1.55;
+    }
+
+    .task + .task { border-top: 1px solid rgba(60, 73, 92, .055); }
+
+    .task input,
+    .goal-item input {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      border: 1.5px solid #bdc6d2;
+      border-radius: 7px;
+      background: #fff;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .task input:checked,
+    .goal-item input:checked {
+      border-color: var(--group-color, var(--goal-color, var(--organize)));
+      background-color: var(--group-color, var(--goal-color, var(--organize)));
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='m5 10.4 3.1 3.1L15.3 6.7'/%3E%3C/svg%3E");
+    }
+
+    .task input:checked + span,
+    .goal-item input:checked + span {
+      color: var(--text-faint);
+      text-decoration: line-through;
+      text-decoration-color: rgba(108, 119, 136, .4);
+    }
+
+    .task input:focus-visible,
+    .goal-item input:focus-visible,
+    button:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid rgba(95, 139, 132, .22);
+      outline-offset: 2px;
+    }
+
+    .task-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .focus-panel {
+      margin: 0 2px 14px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: #fff;
+    }
+
+    .focus-head { margin-bottom: 10px; }
+    .focus-head strong { display: block; margin-bottom: 3px; font-size: .9rem; }
+    .focus-head span { color: var(--text-secondary); font-size: .75rem; }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .focus-choice {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .focus-number {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--focus-color, var(--neutral-accent));
+      font-size: .68rem;
+      font-weight: 760;
+    }
+
+    .focus-choice select {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 34px 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      color: var(--text-body);
+      background: #f8f9fa;
+    }
+
+    .focus-status {
+      min-height: 18px;
+      margin: 7px 0 0 32px;
+      color: var(--text-faint);
+      font-size: .7rem;
+    }
+
+    .quiet-btn {
+      min-height: 38px;
+      padding: 8px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      background: #f8f9fb;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .quiet-btn:active { transform: scale(.98); }
+
+    .record-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .record-field {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: linear-gradient(180deg, #fff, #fcfdfe);
+    }
+
+    .record-head {
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .record-head label {
+      color: var(--text-main);
+      font-size: .86rem;
+      font-weight: 720;
+    }
+
+    .record-head span {
+      color: var(--text-faint);
+      font-size: .67rem;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      color: var(--text-body);
+      background: transparent;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    textarea::placeholder { color: #a2abb7; }
+
+    .save-state {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 20px;
+      margin: 8px 3px -2px;
+      color: var(--text-faint);
+      font-size: .72rem;
+    }
+
+    .history-details {
+      margin-top: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--r-section);
+      background: var(--surface);
+      box-shadow: var(--shadow-section);
+    }
+
+    .history-details > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 70px;
+      padding: 15px 16px;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .history-details > summary::-webkit-details-marker { display: none; }
+    .history-details[open] .history-chevron { transform: rotate(90deg); }
+    .history-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .history-chevron { color: var(--neutral-accent); transition: transform .18s ease; }
+    .history-title { display: block; margin-bottom: 3px; font-size: 1rem; font-weight: 750; }
+    .history-hint { display: block; color: var(--text-secondary); font-size: .74rem; }
+
+    .history-content { padding: 13px; border-top: 1px solid var(--line); }
+    .history-toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .history-filter { padding: 6px 9px; cursor: pointer; font-size: .72rem; font-weight: 680; }
+    .history-filter.is-active { border-color: rgba(95,139,132,.26); color: #466f69; background: rgba(95,139,132,.08); }
+    .history-list { display: grid; gap: 9px; }
+    .history-day { padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .history-day-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .history-date { font-size: .86rem; font-weight: 740; }
+    .history-score { color: var(--text-secondary); font-size: .72rem; }
+    .history-block + .history-block { margin-top: 8px; }
+    .history-block strong { display: block; margin-bottom: 3px; color: var(--text-secondary); font-size: .7rem; }
+    .history-block p, .history-block ul { margin: 0; color: var(--text-body); font-size: .78rem; line-height: 1.6; }
+    .history-block ul { padding-left: 1.1rem; }
+    .history-empty { padding: 18px 8px; color: var(--text-secondary); text-align: center; font-size: .8rem; }
+    .backup-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    .year-details { overflow: hidden; }
+
+    .year-details > summary {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 94px;
+      padding: 16px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .year-details > summary::-webkit-details-marker { display: none; }
+
+    .year-details > summary::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      content: "";
+      background: linear-gradient(90deg, var(--neutral-accent), var(--learning), var(--organize), var(--create), var(--accumulate));
+      opacity: .55;
+    }
+
+    .year-summary-main { min-width: 0; gap: 11px; }
+
+    .year-arrow {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      color: var(--neutral-accent);
+      background: #f7f8fa;
+      transition: transform .18s ease;
+    }
+
+    .year-details[open] .year-arrow { transform: rotate(90deg); }
+
+    .year-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.12rem;
+      font-weight: 760;
+      letter-spacing: -.02em;
+    }
+
+    .year-hint {
+      display: block;
+      color: var(--text-secondary);
+      font-size: .78rem;
+      line-height: 1.4;
+    }
+
+    .year-summary-stats { flex: 0 0 auto; gap: 7px; }
+
+    .year-summary-stats strong {
+      color: var(--neutral-accent);
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+
+    .year-content {
+      padding: 0 13px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .year-progress {
+      margin: 14px 1px 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .progress-meta {
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: .76rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e9ebee;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--learning), var(--organize), var(--create), var(--accumulate));
+      transition: width .2s ease;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .goal {
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: linear-gradient(180deg, #fff, #fcfdfe);
+      overflow: hidden;
+    }
+
+    .goal::before {
+      display: block;
+      width: 100%;
+      height: 2px;
+      content: "";
+      background: var(--goal-color, var(--neutral-accent));
+      opacity: .56;
+    }
+
+    .goal-head {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 12px 9px;
+    }
+
+    .goal-head h3 {
+      margin-bottom: 0;
+      font-size: .96rem;
+      font-weight: 740;
+      letter-spacing: -.015em;
+    }
+
+    .goal-count {
+      flex: 0 0 auto;
+      padding: 4px 7px;
+      font-size: .65rem;
+      font-weight: 720;
+    }
+
+    .goal-list { border-top: 1px solid rgba(60, 73, 92, .055); }
+
+    .goal-item {
+      display: grid;
+      grid-template-columns: 21px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px;
+      min-height: 44px;
+      padding: 11px 12px;
+      color: var(--text-body);
+      cursor: pointer;
+      font-size: .84rem;
+      line-height: 1.55;
+    }
+
+    .goal-item + .goal-item { border-top: 1px solid rgba(60, 73, 92, .05); }
+    .goal-item input { width: 18px; height: 18px; border-radius: 6px; }
+
+    .roadmap {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .roadmap-title {
+      padding: 12px;
+      color: var(--text-main);
+      font-size: .9rem;
+      font-weight: 740;
+    }
+
+    .month {
+      display: grid;
+      grid-template-columns: 47px minmax(0, 1fr);
+      gap: 8px;
+      padding: 11px 12px;
+      border-top: 1px solid rgba(60, 73, 92, .06);
+      color: var(--text-body);
+      font-size: .79rem;
+      line-height: 1.55;
+    }
+
+    .month strong {
+      color: var(--neutral-accent);
+      font-size: .74rem;
+    }
+
+    .footer {
+      margin: 20px 0 0;
+      color: var(--text-faint);
+      text-align: center;
+      font-size: .72rem;
+      line-height: 1.7;
+    }
+
+    @media (min-width: 620px) {
+      body { padding: 18px 18px 56px; }
+      :root { --r-header: 29px; --r-section: 26px; --r-card: 20px; }
+      .page-header { padding: 22px 24px 23px; }
+      .hero-grid { grid-template-columns: 54px minmax(0, 1fr); gap: 18px; }
+      .section { padding: 20px; }
+      .task-groups,
+      .record-grid,
+      .goal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .focus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .year-content { padding: 0 20px 20px; }
+      .year-details > summary { padding: 19px 21px; }
+    }
+
+    @media (max-width: 390px) {
+      .meta-row { margin-bottom: 20px; }
+      .hero-grid { grid-template-columns: 36px minmax(0, 1fr); gap: 9px; }
+      .issue-no { font-size: .67rem; }
+      h1 { font-size: 2rem; }
+      .year-details > summary { padding: 14px 12px; }
+      .year-arrow { width: 32px; height: 32px; }
+      .year-hint { font-size: .72rem; }
+      .year-summary-stats strong { font-size: .78rem; }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      input, textarea, select, button { font-size: 16px; }
+      .date-chip, .section-tag, .goal-count, .quiet-btn { font-size: .75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 通用演示：所有计划内容均为示例，保留原布局、样式及本地交互；所有数据使用独立演示存储命名空间。 -->
+  <main class="page">
+    <header class="page-header">
+      <div class="meta-row">
+        <div class="brand"><span class="brand-mark"></span><span>DAILY PLAN · DEMO</span></div>
+        <time class="date-chip" id="todayDate">今天</time>
+      </div>
+      <div class="hero-grid">
+        <div class="issue-no">TODAY / 01</div>
+        <div>
+          <h1>今天留下些什么</h1>
+          <p class="manifesto">今天，试着留下一个<strong>昨天不存在的东西</strong></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="daily-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="daily-title">今日清单</h2>
+          <p class="section-note">不用全部完成，选 2～3 项就够</p>
+        </div>
+        <span class="section-tag">DAILY</span>
+      </div>
+
+      <div class="today-overview">
+        <div class="today-count">
+          <strong><span id="dailyDone">0</span> / <span id="dailyTotal">18</span></strong>
+          <span id="dailyMessage">先选一件现在能做的事</span>
+        </div>
+        <div class="progress-ring" id="dailyRing" aria-label="今日完成进度">
+          <span id="dailyPercent">0%</span>
+        </div>
+      </div>
+
+      <div class="focus-panel" aria-labelledby="focus-title">
+        <div class="focus-head">
+          <strong id="focus-title">今天最想推进的 3 件事</strong>
+          <span>重点和完成分开记录，可以少选，但不要重复</span>
+        </div>
+        <div class="focus-grid">
+          <label class="focus-choice"><span class="focus-number" style="--focus-color:var(--learning)">1</span><select data-focus="0" aria-label="选择第一项今日重点"></select></label>
+          <label class="focus-choice"><span class="focus-number" style="--focus-color:var(--organize)">2</span><select data-focus="1" aria-label="选择第二项今日重点"></select></label>
+          <label class="focus-choice"><span class="focus-number" style="--focus-color:var(--accumulate)">3</span><select data-focus="2" aria-label="选择第三项今日重点"></select></label>
+        </div>
+        <div class="focus-status" id="focusStatus" aria-live="polite"></div>
+      </div>
+
+      <div class="task-groups">
+        <div class="task-group" style="--group-color:var(--learning)">
+          <div class="task-group-title">学习一点</div>
+          <div class="task-list">
+            <label class="task"><input type="checkbox" data-daily="daily-01"><span>阅读一小节资料</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-02"><span>练习一项新技能</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-03"><span>复习今日课程笔记</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-04"><span>完成一组练习</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-05"><span>学习一个实用工具技巧</span></label>
+          </div>
+        </div>
+
+        <div class="task-group" style="--group-color:var(--organize)">
+          <div class="task-group-title">整理一点</div>
+          <div class="task-list">
+            <label class="task"><input type="checkbox" data-daily="daily-06"><span>整理一篇旧笔记</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-07"><span>清理待办事项</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-08"><span>归档一个项目文件夹</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-09"><span>整理阅读资料</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-10"><span>检查近期任务安排</span></label>
+          </div>
+        </div>
+
+        <div class="task-group" style="--group-color:var(--create)">
+          <div class="task-group-title">创造一点</div>
+          <div class="task-list">
+            <label class="task"><input type="checkbox" data-daily="daily-11"><span>记录三个新点子</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-12"><span>写一段简短随笔</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-13"><span>研究一个工具功能</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-14"><span>制作一张学习卡片</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-15"><span>优化一份旧作品</span></label>
+          </div>
+        </div>
+
+        <div class="task-group" style="--group-color:var(--accumulate)">
+          <div class="task-group-title">积累一点</div>
+          <div class="task-list">
+            <label class="task"><input type="checkbox" data-daily="daily-16"><span>复盘一次工作过程</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-17"><span>整理一组参考图片</span></label>
+            <label class="task"><input type="checkbox" data-daily="daily-18"><span>规划下一次学习活动</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-tools">
+        <button class="quiet-btn" type="button" id="clearFocus">清空今日重点</button>
+        <button class="quiet-btn" type="button" id="clearToday">清空今日勾选</button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="record-title">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="record-title">今日记录</h2>
+          <p class="section-note">写短一点，让今天真正留下来</p>
+        </div>
+        <span class="section-tag">NOTE</span>
+      </div>
+
+      <div class="record-grid">
+        <div class="record-field">
+          <div class="record-head"><label for="learned">今天学到了</label><span>一句也可以</span></div>
+          <textarea id="learned" data-note="learned" placeholder="今天弄懂了什么"></textarea>
+        </div>
+        <div class="record-field">
+          <div class="record-head"><label for="leftBehind">今天留下了</label><span>最重要</span></div>
+          <textarea id="leftBehind" data-note="leftBehind" placeholder="一页笔记、一段代码、一个想法……"></textarea>
+        </div>
+        <div class="record-field">
+          <div class="record-head"><label for="tomorrow">明天想继续</label><span>只写下一步</span></div>
+          <textarea id="tomorrow" data-note="tomorrow" placeholder="明天接着做什么"></textarea>
+        </div>
+      </div>
+      <div class="save-state" id="saveState" aria-live="polite">记录会自动保存在当前浏览器</div>
+    </section>
+
+    <details class="history-details" id="historyPanel">
+      <summary>
+        <span class="history-summary">
+          <span class="history-chevron" aria-hidden="true">›</span>
+          <span><span class="history-title">过去的日子</span><span class="history-hint">查看之前完成了什么，也可以导出或恢复存档</span></span>
+        </span>
+        <span class="section-tag" id="historyCount">0 天</span>
+      </summary>
+      <div class="history-content">
+        <div class="history-toolbar" aria-label="历史范围">
+          <button class="history-filter is-active" type="button" data-history-days="7">近 7 天</button>
+          <button class="history-filter" type="button" data-history-days="30">近 30 天</button>
+          <button class="history-filter" type="button" data-history-days="all">全部</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="backup-tools">
+          <button class="quiet-btn" type="button" id="exportMarkdown">导出 Markdown</button>
+          <button class="quiet-btn" type="button" id="exportJson">下载完整备份</button>
+          <button class="quiet-btn" type="button" id="restoreJson">恢复备份</button>
+          <input class="visually-hidden" type="file" id="restoreFile" accept="application/json,.json">
+        </div>
+      </div>
+    </details>
+
+    <details class="year-details" id="yearPlan">
+      <summary>
+        <span class="year-summary-main">
+          <span class="year-arrow" aria-hidden="true">›</span>
+          <span>
+            <span class="year-title">年度目标</span>
+            <span class="year-hint">默认收起，点击查看完整计划</span>
+          </span>
+        </span>
+        <span class="year-summary-stats"><strong id="annualSummary">0 / 26</strong></span>
+      </summary>
+
+      <div class="year-content">
+        <div class="year-progress">
+          <div class="progress-meta"><span>年度目标完成度</span><strong id="annualPercent">0%</strong></div>
+          <div class="progress-track"><div class="progress-bar" id="annualBar"></div></div>
+        </div>
+
+        <div class="goal-grid">
+          <article class="goal" data-goal-group="group-1" style="--goal-color:#657080">
+            <div class="goal-head"><h3>学习基础</h3><span class="goal-count">0 / 4</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-01" data-initial="true"><span>选定一个年度学习主题</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-02"><span>整理学习资源清单</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-03"><span>完成一轮基础练习</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-04"><span>进行阶段性总结</span></label>
+            </div>
+          </article>
+
+          <article class="goal" data-goal-group="group-2" style="--goal-color:#a9854f">
+            <div class="goal-head"><h3>技能提升</h3><span class="goal-count">0 / 4</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-05" data-initial="true"><span>完成一个进阶课程</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-06"><span>练习常用工具</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-07"><span>整理技能知识图谱</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-08"><span>形成一份可复用的学习笔记</span></label>
+            </div>
+          </article>
+
+          <article class="goal" data-goal-group="group-3" style="--goal-color:#597fb4">
+            <div class="goal-head"><h3>项目实践</h3><span class="goal-count">0 / 4</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-09"><span>确定一个小项目主题</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-10"><span>完成项目初版</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-11" data-initial="true"><span>进行测试与优化</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-12"><span>整理项目展示材料</span></label>
+            </div>
+          </article>
+
+          <article class="goal" data-goal-group="group-4" style="--goal-color:#5f8b84">
+            <div class="goal-head"><h3>资料管理</h3><span class="goal-count">0 / 5</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-13"><span>统一资料分类规则</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-14"><span>整理旧笔记</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-15"><span>建立文件命名规范</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-16"><span>完成资料备份</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-17"><span>定期检查归档</span></label>
+            </div>
+          </article>
+
+          <article class="goal" data-goal-group="group-5" style="--goal-color:#77738f">
+            <div class="goal-head"><h3>创作与分享</h3><span class="goal-count">0 / 4</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-18"><span>制定内容创作计划</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-19"><span>积累灵感清单</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-20"><span>完成一组原创作品</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-21"><span>复盘并改进创作流程</span></label>
+            </div>
+          </article>
+
+          <article class="goal" data-goal-group="group-6" style="--goal-color:#7b8f72">
+            <div class="goal-head"><h3>生活与复盘</h3><span class="goal-count">0 / 5</span></div>
+            <div class="goal-list">
+              <label class="goal-item"><input type="checkbox" data-annual="annual-22"><span>制定日常时间安排</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-23"><span>培养稳定的记录习惯</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-24"><span>完成一次阶段回顾</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-25"><span>整理下一阶段的计划</span></label>
+              <label class="goal-item"><input type="checkbox" data-annual="annual-26"><span>准备年度总结</span></label>
+            </div>
+          </article>
+        </div>
+
+        <div class="roadmap">
+          <div class="roadmap-title">下半年路线</div>
+          <div class="month"><strong>07 月</strong><span>确定学习方向，整理所需资源</span></div>
+          <div class="month"><strong>08 月</strong><span>按计划完成基础练习并记录问题</span></div>
+          <div class="month"><strong>09 月</strong><span>开始制作小项目，逐步验证想法</span></div>
+          <div class="month"><strong>10 月</strong><span>完善项目功能，整理可复用组件</span></div>
+          <div class="month"><strong>11 月</strong><span>总结阶段经验，准备展示材料</span></div>
+          <div class="month"><strong>12 月</strong><span>回顾全年进展，规划下一阶段目标</span></div>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">
+      <span>数据自动保存在当前浏览器</span><br>
+      <span>一天一个，慢慢把自己攒起来</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const dailyInputs = [...document.querySelectorAll("[data-daily]")];
+      const annualInputs = [...document.querySelectorAll("[data-annual]")];
+      const noteInputs = [...document.querySelectorAll("[data-note]")];
+      const focusSelects = [...document.querySelectorAll("[data-focus]")];
+      const today = new Date();
+      const dateKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+      const dailyStorageKey = "clear-plan-demo-daily:" + dateKey;
+      const noteStorageKey = "clear-plan-demo-notes:" + dateKey;
+      const focusStorageKey = "clear-plan-demo-focus:" + dateKey;
+      const annualStorageKey = "clear-plan-demo-annual:" + today.getFullYear() + ":v1";
+      const storagePrefixes = ["clear-plan-demo-daily:", "clear-plan-demo-notes:", "clear-plan-demo-focus:", "clear-plan-demo-annual:"];
+
+      const safeStorage = {
+        get(key, fallback = {}) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw === null ? fallback : JSON.parse(raw);
+          } catch (_) { return fallback; }
+        },
+        set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+          catch (_) { return false; }
+        },
+        keys() {
+          try {
+            const keys = [];
+            for (let index = 0; index < localStorage.length; index += 1) keys.push(localStorage.key(index));
+            return keys.filter(Boolean);
+          }
+          catch (_) { return []; }
+        }
+      };
+
+      const taskLabels = Object.fromEntries(dailyInputs.map((input) => [input.dataset.daily, input.nextElementSibling.textContent.trim()]));
+      const annualLabels = Object.fromEntries(annualInputs.map((input) => [input.dataset.annual, input.nextElementSibling.textContent.trim()]));
+      const weekday = ["日", "一", "二", "三", "四", "五", "六"][today.getDay()];
+      document.getElementById("todayDate").textContent = (today.getMonth() + 1) + " 月 " + today.getDate() + " 日 · 周" + weekday;
+
+      const storedDaily = safeStorage.get(dailyStorageKey);
+      dailyInputs.forEach((input) => {
+        input.checked = Boolean(storedDaily[input.dataset.daily]);
+        input.addEventListener("change", () => {
+          const state = {};
+          dailyInputs.forEach((item) => { state[item.dataset.daily] = item.checked; });
+          safeStorage.set(dailyStorageKey, state);
+          updateDaily();
+        });
+      });
+
+      function updateDaily() {
+        const done = dailyInputs.filter((input) => input.checked).length;
+        const total = dailyInputs.length;
+        const percent = Math.round(done / total * 100);
+        document.getElementById("dailyDone").textContent = done;
+        document.getElementById("dailyTotal").textContent = total;
+        document.getElementById("dailyPercent").textContent = percent + "%";
+        document.getElementById("dailyRing").style.setProperty("--progress", (percent * 3.6) + "deg");
+        document.getElementById("dailyMessage").textContent = done === 0 ? "先选一件现在能做的事" : done < 3 ? "已经开始了，再留下一样东西" : done < 6 ? "今天已经有了具体进展" : "做得够多了，也记得休息";
+      }
+
+      document.getElementById("clearToday").addEventListener("click", () => {
+        dailyInputs.forEach((input) => { input.checked = false; });
+        safeStorage.set(dailyStorageKey, {});
+        updateDaily();
+      });
+
+      const taskOptions = dailyInputs.map((input) => ({ value: input.dataset.daily, label: taskLabels[input.dataset.daily] }));
+      focusSelects.forEach((select, index) => {
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "选择第 " + (index + 1) + " 项";
+        select.appendChild(placeholder);
+        taskOptions.forEach((task) => {
+          const option = document.createElement("option");
+          option.value = task.value;
+          option.textContent = task.label;
+          select.appendChild(option);
+        });
+      });
+
+      const storedFocus = safeStorage.get(focusStorageKey, []);
+      if (Array.isArray(storedFocus)) focusSelects.forEach((select, index) => { select.value = storedFocus[index] || ""; });
+
+      function saveFocus(changedSelect) {
+        const values = focusSelects.map((select) => select.value);
+        const selected = values.filter(Boolean);
+        if (new Set(selected).size !== selected.length && changedSelect) {
+          changedSelect.value = "";
+          document.getElementById("focusStatus").textContent = "这项已经选过了，请换一项";
+        } else {
+          document.getElementById("focusStatus").textContent = selected.length ? "已保存 " + selected.length + " 项今日重点" : "";
+        }
+        safeStorage.set(focusStorageKey, focusSelects.map((select) => select.value));
+      }
+
+      focusSelects.forEach((select) => select.addEventListener("change", () => saveFocus(select)));
+      saveFocus();
+      document.getElementById("clearFocus").addEventListener("click", () => {
+        focusSelects.forEach((select) => { select.value = ""; });
+        safeStorage.set(focusStorageKey, []);
+        document.getElementById("focusStatus").textContent = "已清空今日重点";
+      });
+
+      const storedNotes = safeStorage.get(noteStorageKey);
+      noteInputs.forEach((input) => {
+        input.value = storedNotes[input.dataset.note] || "";
+        input.addEventListener("input", saveNotes);
+      });
+
+      let noteTimer;
+      function persistNotes() {
+        const notes = {};
+        noteInputs.forEach((input) => { notes[input.dataset.note] = input.value; });
+        const saved = safeStorage.set(noteStorageKey, notes);
+        document.getElementById("saveState").textContent = saved ? "已自动保存" : "当前浏览器无法保存";
+      }
+
+      function saveNotes() {
+        clearTimeout(noteTimer);
+        document.getElementById("saveState").textContent = "正在保存";
+        noteTimer = setTimeout(persistNotes, 260);
+      }
+
+      const storedAnnual = safeStorage.get(annualStorageKey);
+      const hasAnnualState = Object.keys(storedAnnual).length > 0;
+      annualInputs.forEach((input) => {
+        input.checked = hasAnnualState ? Boolean(storedAnnual[input.dataset.annual]) : input.dataset.initial === "true";
+        input.addEventListener("change", () => {
+          const state = {};
+          annualInputs.forEach((item) => { state[item.dataset.annual] = item.checked; });
+          safeStorage.set(annualStorageKey, state);
+          updateAnnual();
+        });
+      });
+      if (!hasAnnualState) {
+        const initialAnnual = {};
+        annualInputs.forEach((input) => { initialAnnual[input.dataset.annual] = input.checked; });
+        safeStorage.set(annualStorageKey, initialAnnual);
+      }
+
+      function updateAnnual() {
+        const done = annualInputs.filter((input) => input.checked).length;
+        const total = annualInputs.length;
+        const percent = Math.round(done / total * 100);
+        document.getElementById("annualSummary").textContent = done + " / " + total;
+        document.getElementById("annualPercent").textContent = percent + "%";
+        document.getElementById("annualBar").style.width = percent + "%";
+        document.querySelectorAll("[data-goal-group]").forEach((group) => {
+          const inputs = [...group.querySelectorAll("[data-annual]")];
+          group.querySelector(".goal-count").textContent = inputs.filter((input) => input.checked).length + " / " + inputs.length;
+        });
+      }
+
+      function getRecordedDates() {
+        const dates = new Set();
+        safeStorage.keys().forEach((key) => {
+          const match = key.match(/^clear-plan-demo-(?:daily|notes|focus):(\d{4}-\d{2}-\d{2})$/);
+          if (match && match[1] !== dateKey) dates.add(match[1]);
+        });
+        return [...dates].sort().reverse();
+      }
+
+      function getDayRecord(date) {
+        const daily = safeStorage.get("clear-plan-demo-daily:" + date);
+        const notes = safeStorage.get("clear-plan-demo-notes:" + date);
+        const focus = safeStorage.get("clear-plan-demo-focus:" + date, []);
+        const done = Object.keys(daily).filter((key) => daily[key] && taskLabels[key]);
+        const selectedFocus = Array.isArray(focus) ? focus.filter((key) => taskLabels[key]) : [];
+        const hasNotes = [notes.learned, notes.leftBehind, notes.tomorrow].some((value) => String(value || "").trim());
+        return { date, done, notes, focus: selectedFocus, meaningful: done.length > 0 || selectedFocus.length > 0 || hasNotes };
+      }
+
+      function displayDate(date) {
+        const parts = date.split("-");
+        return parts[0] + " 年 " + Number(parts[1]) + " 月 " + Number(parts[2]) + " 日";
+      }
+
+      function addHistoryBlock(card, label, values, list) {
+        if (!values || (Array.isArray(values) && !values.length)) return;
+        const block = document.createElement("div");
+        block.className = "history-block";
+        const title = document.createElement("strong");
+        title.textContent = label;
+        block.appendChild(title);
+        if (list) {
+          const ul = document.createElement("ul");
+          values.forEach((value) => { const li = document.createElement("li"); li.textContent = value; ul.appendChild(li); });
+          block.appendChild(ul);
+        } else {
+          const p = document.createElement("p");
+          p.textContent = values;
+          block.appendChild(p);
+        }
+        card.appendChild(block);
+      }
+
+      let historyDays = 7;
+      function renderHistory() {
+        const records = getRecordedDates().map(getDayRecord).filter((record) => record.meaningful);
+        document.getElementById("historyCount").textContent = records.length + " 天";
+        let filtered = records;
+        if (historyDays !== "all") {
+          const cutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate() - Number(historyDays));
+          const cutoffKey = [cutoff.getFullYear(), String(cutoff.getMonth() + 1).padStart(2, "0"), String(cutoff.getDate()).padStart(2, "0")].join("-");
+          filtered = records.filter((record) => record.date >= cutoffKey);
+        }
+        const list = document.getElementById("historyList");
+        list.replaceChildren();
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "history-empty";
+          empty.textContent = "还没有这个范围内的记录。明天回来，今天的内容就会出现在这里";
+          list.appendChild(empty);
+          return;
+        }
+        filtered.forEach((record) => {
+          const card = document.createElement("article");
+          card.className = "history-day";
+          const head = document.createElement("div");
+          head.className = "history-day-head";
+          const date = document.createElement("span");
+          date.className = "history-date";
+          date.textContent = displayDate(record.date);
+          const score = document.createElement("span");
+          score.className = "history-score";
+          score.textContent = "完成 " + record.done.length + " 项";
+          head.append(date, score);
+          card.appendChild(head);
+          addHistoryBlock(card, "今日重点", record.focus.map((key) => taskLabels[key]), true);
+          addHistoryBlock(card, "完成任务", record.done.map((key) => taskLabels[key]), true);
+          addHistoryBlock(card, "今天学到了", String(record.notes.learned || "").trim(), false);
+          addHistoryBlock(card, "今天留下了", String(record.notes.leftBehind || "").trim(), false);
+          addHistoryBlock(card, "明天想继续", String(record.notes.tomorrow || "").trim(), false);
+          list.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll("[data-history-days]").forEach((button) => {
+        button.addEventListener("click", () => {
+          historyDays = button.dataset.historyDays === "all" ? "all" : Number(button.dataset.historyDays);
+          document.querySelectorAll("[data-history-days]").forEach((item) => item.classList.toggle("is-active", item === button));
+          renderHistory();
+        });
+      });
+
+      function collectBackup() {
+        const data = {};
+        safeStorage.keys().filter((key) => storagePrefixes.some((prefix) => key.startsWith(prefix))).sort().forEach((key) => { data[key] = safeStorage.get(key, null); });
+        return { app: "清透 · 每日计划示例", version: 1, exportedAt: new Date().toISOString(), data };
+      }
+
+      function downloadFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      document.getElementById("exportJson").addEventListener("click", () => {
+        clearTimeout(noteTimer);
+        persistNotes();
+        downloadFile("clear-plan-demo-daily-backup-" + dateKey + ".json", JSON.stringify(collectBackup(), null, 2), "application/json;charset=utf-8");
+      });
+
+      function singleLine(value) { return String(value || "").replace(/\s*\n+\s*/g, " / ").trim(); }
+      function buildMarkdown() {
+        clearTimeout(noteTimer);
+        persistNotes();
+        const lines = ["# 每日成长记录", "", "> 今天，试着留下一个昨天不存在的东西", ""];
+        const dates = new Set(getRecordedDates());
+        dates.add(dateKey);
+        [...dates].sort().reverse().map(getDayRecord).filter((record) => record.meaningful || record.date === dateKey).forEach((record) => {
+          lines.push("## " + record.date, "");
+          lines.push("### 今日重点", ...(record.focus.length ? record.focus.map((key) => "- " + taskLabels[key]) : ["- 未记录"]), "");
+          lines.push("### 完成任务", ...(record.done.length ? record.done.map((key) => "- [x] " + taskLabels[key]) : ["- [ ] 暂无"]), "");
+          lines.push("### 今日记录", "- 今天学到了：" + (singleLine(record.notes.learned) || ""), "- 今天留下了：" + (singleLine(record.notes.leftBehind) || ""), "- 明天想继续：" + (singleLine(record.notes.tomorrow) || ""), "");
+        });
+        lines.push("## 年度目标", "");
+        annualInputs.forEach((input) => lines.push("- [" + (input.checked ? "x" : " ") + "] " + annualLabels[input.dataset.annual]));
+        return lines.join("\n");
+      }
+
+      document.getElementById("exportMarkdown").addEventListener("click", () => {
+        downloadFile("clear-plan-demo-daily-records-" + dateKey + ".md", buildMarkdown(), "text/markdown;charset=utf-8");
+      });
+
+      const restoreFile = document.getElementById("restoreFile");
+      document.getElementById("restoreJson").addEventListener("click", () => restoreFile.click());
+      restoreFile.addEventListener("change", async () => {
+        const file = restoreFile.files && restoreFile.files[0];
+        if (!file) return;
+        try {
+          const backup = JSON.parse(await file.text());
+          if (!backup || backup.app !== "清透 · 每日计划示例" || !backup.data || typeof backup.data !== "object") throw new Error("invalid");
+          if (!window.confirm("恢复会覆盖同名日期的现有记录，确定继续吗？")) return;
+          Object.entries(backup.data).forEach(([key, value]) => {
+            if (storagePrefixes.some((prefix) => key.startsWith(prefix))) localStorage.setItem(key, JSON.stringify(value));
+          });
+          window.location.reload();
+        } catch (_) {
+          window.alert("这个文件不是有效的任务页备份");
+        } finally {
+          restoreFile.value = "";
+        }
+      });
+
+      updateDaily();
+      updateAnnual();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
